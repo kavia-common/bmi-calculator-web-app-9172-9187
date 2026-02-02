@@ -2,46 +2,487 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1A1A1A" />
+    <meta name="theme-color" content="#3b82f6" />
     <meta
       name="description"
-      content="KAVIA AI Application"
+      content="A simple BMI (Body Mass Index) calculator web app that allows users to input height and weight, then calculates and displays their BMI."
     />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
+    <title>BMI Calculator</title>
 
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <!-- Load Inter font -->
+    <!-- Inter font (matches the existing template’s modern styling direction) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <title>KAVIA App</title>
+
+    <style>
+      :root{
+        --primary:#3b82f6;
+        --success:#06b6d4;
+        --error:#EF4444;
+        --bg:#f9fafb;
+        --surface:#ffffff;
+        --text:#111827;
+        --muted:#64748b;
+        --border:rgba(15, 23, 42, 0.12);
+        --shadow: 0 16px 40px rgba(15, 23, 42, 0.10);
+        --radius: 16px;
+      }
+
+      * { box-sizing: border-box; }
+
+      body{
+        margin:0;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+        background: radial-gradient(900px 500px at 20% 0%, rgba(59,130,246,0.14), rgba(249,250,251,0) 60%),
+                    radial-gradient(900px 500px at 80% 10%, rgba(6,182,212,0.12), rgba(249,250,251,0) 60%),
+                    var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding: 28px 16px;
+      }
+
+      main{
+        width: 100%;
+        max-width: 720px;
+      }
+
+      .card{
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .header{
+        padding: 26px 24px 18px 24px;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(180deg, rgba(59,130,246,0.08), rgba(255,255,255,0));
+      }
+
+      .title{
+        margin:0;
+        font-size: 28px;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle{
+        margin: 10px 0 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .content{
+        padding: 22px 24px 24px 24px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .row{
+        display:grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      @media (max-width: 640px){
+        .row{ grid-template-columns: 1fr; }
+        .header{ padding: 22px 18px 14px 18px; }
+        .content{ padding: 18px; }
+      }
+
+      fieldset{
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        margin: 0;
+      }
+
+      legend{
+        padding: 0 8px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .field{
+        display:flex;
+        flex-direction:column;
+        gap: 8px;
+      }
+
+      label{
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .hint{
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      input[type="number"]{
+        width: 100%;
+        padding: 12px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        outline: none;
+        font-size: 14px;
+        background: #fff;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      input[type="number"]:focus{
+        border-color: rgba(59,130,246,0.7);
+        box-shadow: 0 0 0 4px rgba(59,130,246,0.15);
+      }
+
+      .controls{
+        display:flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      button{
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-weight: 700;
+        font-size: 14px;
+        cursor:pointer;
+        transition: transform 0.06s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      button:active{ transform: translateY(1px); }
+
+      .btn-primary{
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 10px 22px rgba(59,130,246,0.22);
+      }
+
+      .btn-primary:hover{ filter: brightness(0.98); }
+
+      .btn-secondary{
+        background: rgba(100,116,139,0.10);
+        color: #0f172a;
+      }
+
+      .btn-secondary:hover{ filter: brightness(0.98); }
+
+      .result{
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        display:flex;
+        flex-direction:column;
+        gap: 8px;
+        background: linear-gradient(180deg, rgba(2,6,23,0.02), rgba(255,255,255,0));
+      }
+
+      .result-top{
+        display:flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .result-label{
+        font-size: 13px;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      .bmi-value{
+        font-size: 34px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin: 0;
+      }
+
+      .badge{
+        display:inline-flex;
+        align-items:center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 12px;
+        border: 1px solid var(--border);
+        background: #fff;
+      }
+
+      .badge-dot{
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+
+      .badge.underweight .badge-dot{ background: #60a5fa; }
+      .badge.normal .badge-dot{ background: #22c55e; }
+      .badge.overweight .badge-dot{ background: #f59e0b; }
+      .badge.obese .badge-dot{ background: var(--error); }
+
+      .message{
+        margin: 0;
+        color: var(--text);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .error{
+        border-color: rgba(239,68,68,0.35);
+        background: rgba(239,68,68,0.06);
+      }
+
+      .error-text{
+        color: var(--error);
+        font-weight: 600;
+        font-size: 13px;
+        margin: 0;
+      }
+
+      .footer{
+        padding: 14px 24px 20px 24px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+        display:flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .sr-only{
+        position:absolute;
+        width:1px;
+        height:1px;
+        padding:0;
+        margin:-1px;
+        overflow:hidden;
+        clip:rect(0,0,0,0);
+        white-space:nowrap;
+        border:0;
+      }
+    </style>
   </head>
+
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
+    <main>
+      <div class="card" role="application" aria-label="BMI Calculator">
+        <section class="header">
+          <h1 class="title">BMI Calculator</h1>
+          <p class="subtitle">
+            Enter your height and weight to calculate your Body Mass Index (BMI).
+            BMI is a screening measure and does not diagnose body fatness or health.
+          </p>
+        </section>
 
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
+        <section class="content">
+          <form id="bmi-form" novalidate>
+            <fieldset>
+              <legend>Inputs</legend>
 
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
+              <div class="row" style="margin-top: 8px;">
+                <div class="field">
+                  <label for="heightCm">Height (cm)</label>
+                  <input
+                    id="heightCm"
+                    name="heightCm"
+                    type="number"
+                    inputmode="decimal"
+                    min="30"
+                    max="300"
+                    step="0.1"
+                    placeholder="e.g. 175"
+                    autocomplete="off"
+                    required
+                    aria-describedby="heightHint"
+                  />
+                  <div id="heightHint" class="hint">Typical adult range: 140–210 cm</div>
+                </div>
+
+                <div class="field">
+                  <label for="weightKg">Weight (kg)</label>
+                  <input
+                    id="weightKg"
+                    name="weightKg"
+                    type="number"
+                    inputmode="decimal"
+                    min="1"
+                    max="500"
+                    step="0.1"
+                    placeholder="e.g. 70"
+                    autocomplete="off"
+                    required
+                    aria-describedby="weightHint"
+                  />
+                  <div id="weightHint" class="hint">Typical adult range: 40–150 kg</div>
+                </div>
+              </div>
+
+              <div class="controls" style="margin-top: 14px;">
+                <button class="btn-primary" type="submit" id="calcBtn">
+                  Calculate BMI
+                </button>
+                <button class="btn-secondary" type="button" id="resetBtn">
+                  Reset
+                </button>
+                <span class="hint" aria-live="polite" id="statusText">Ready.</span>
+              </div>
+
+              <p class="sr-only" id="a11yResultLabel">BMI result</p>
+            </fieldset>
+          </form>
+
+          <section id="resultBox" class="result" aria-labelledby="a11yResultLabel">
+            <div class="result-top">
+              <div>
+                <p class="result-label">Your BMI</p>
+                <p class="bmi-value" id="bmiValue">—</p>
+              </div>
+              <div class="badge" id="bmiBadge" aria-live="polite">
+                <span class="badge-dot" aria-hidden="true"></span>
+                <span id="bmiCategory">Enter values</span>
+              </div>
+            </div>
+
+            <p class="message" id="bmiMessage">
+              Provide your height and weight, then press <strong>Calculate BMI</strong>.
+            </p>
+
+            <p class="error-text" id="errorText" style="display:none;"></p>
+          </section>
+        </section>
+
+        <section class="footer" aria-label="BMI categories reference">
+          <div>
+            <strong>Reference:</strong>
+            Underweight &lt; 18.5 · Normal 18.5–24.9 · Overweight 25–29.9 · Obese ≥ 30
+          </div>
+          <div>Formula: BMI = kg / (m²)</div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const form = document.getElementById("bmi-form");
+        const heightInput = document.getElementById("heightCm");
+        const weightInput = document.getElementById("weightKg");
+        const resetBtn = document.getElementById("resetBtn");
+
+        const bmiValueEl = document.getElementById("bmiValue");
+        const bmiCategoryEl = document.getElementById("bmiCategory");
+        const bmiMessageEl = document.getElementById("bmiMessage");
+        const bmiBadgeEl = document.getElementById("bmiBadge");
+
+        const statusText = document.getElementById("statusText");
+        const errorText = document.getElementById("errorText");
+        const resultBox = document.getElementById("resultBox");
+
+        function round1(n) {
+          return Math.round(n * 10) / 10;
+        }
+
+        function clearError() {
+          errorText.style.display = "none";
+          errorText.textContent = "";
+          resultBox.classList.remove("error");
+        }
+
+        function setError(message) {
+          errorText.style.display = "block";
+          errorText.textContent = message;
+          resultBox.classList.add("error");
+          statusText.textContent = "Please correct the inputs.";
+        }
+
+        function setBadgeCategory(category) {
+          bmiBadgeEl.classList.remove("underweight", "normal", "overweight", "obese");
+          if (category === "Underweight") bmiBadgeEl.classList.add("underweight");
+          if (category === "Normal") bmiBadgeEl.classList.add("normal");
+          if (category === "Overweight") bmiBadgeEl.classList.add("overweight");
+          if (category === "Obese") bmiBadgeEl.classList.add("obese");
+        }
+
+        function classifyBmi(bmi) {
+          if (bmi < 18.5) return { category: "Underweight", message: "Consider speaking with a healthcare professional for guidance." };
+          if (bmi < 25) return { category: "Normal", message: "You are within the generally recommended BMI range." };
+          if (bmi < 30) return { category: "Overweight", message: "Small lifestyle changes can make a difference. Consider a balanced plan." };
+          return { category: "Obese", message: "Consider speaking with a healthcare professional for personalized advice." };
+        }
+
+        function parsePositiveNumber(value) {
+          const n = Number(value);
+          if (!Number.isFinite(n)) return null;
+          if (n <= 0) return null;
+          return n;
+        }
+
+        function resetUI() {
+          clearError();
+          bmiValueEl.textContent = "—";
+          bmiCategoryEl.textContent = "Enter values";
+          bmiMessageEl.innerHTML = "Provide your height and weight, then press <strong>Calculate BMI</strong>.";
+          setBadgeCategory("");
+          statusText.textContent = "Ready.";
+        }
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          clearError();
+
+          const heightCm = parsePositiveNumber(heightInput.value);
+          const weightKg = parsePositiveNumber(weightInput.value);
+
+          // Basic validation
+          if (heightCm === null || weightKg === null) {
+            setError("Please enter valid positive numbers for height and weight.");
+            return;
+          }
+          if (heightCm < 30 || heightCm > 300) {
+            setError("Height looks out of range. Please enter a value between 30 and 300 cm.");
+            return;
+          }
+          if (weightKg < 1 || weightKg > 500) {
+            setError("Weight looks out of range. Please enter a value between 1 and 500 kg.");
+            return;
+          }
+
+          const heightM = heightCm / 100;
+          const bmi = weightKg / (heightM * heightM);
+          const bmiRounded = round1(bmi);
+
+          const info = classifyBmi(bmi);
+          bmiValueEl.textContent = String(bmiRounded.toFixed(1));
+          bmiCategoryEl.textContent = info.category;
+          bmiMessageEl.textContent = info.message;
+          setBadgeCategory(info.category);
+
+          statusText.textContent = "Calculated.";
+        });
+
+        resetBtn.addEventListener("click", function () {
+          heightInput.value = "";
+          weightInput.value = "";
+          resetUI();
+          heightInput.focus();
+        });
+
+        // Initialize
+        resetUI();
+      })();
+    </script>
   </body>
 </html>
